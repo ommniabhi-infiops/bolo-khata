@@ -1,0 +1,50 @@
+name: docker compose check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Confirm there is no .env file
+        run: test ! -f .env && echo "No .env present"
+
+      - name: docker compose up --build
+        run: docker compose up --build -d
+
+      - name: Wait for the app on port 3000
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Check the main screen and API
+        run: |
+          curl -fsS http://localhost:3000/ | grep -q "<h1>Bolo Khata</h1>"
+          echo "Main screen served"
+          curl -fsS http://localhost:3000/api/health | grep -q '"llmStatus":"key not set"'
+          echo "Starts without keys: AI fallback key not set"
+          curl -fsS http://localhost:3000/api/customers | grep -q "Sharma ji"
+          echo "Seed customers loaded"
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H 'content-type: application/json' -d '{"text":"x"}' http://localhost:3000/api/parse)
+          test "$code" = "503" && echo "Optional LLM returns 503 key not set"
+          curl -fsS -X POST -H 'content-type: application/json' \
+            -d '{"customerId":"c_sharma","type":"credit","amount":240,"items":"atta","transcript":"Sharma ji 240 udhaar"}' \
+            http://localhost:3000/api/entries | grep -q '"balance":1860'
+          echo "Credit entry saved: Sharma ji balance 1860"
+
+      - name: Show container logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down
