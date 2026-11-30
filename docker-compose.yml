@@ -1,0 +1,9 @@
+services:
+  bolo-khata:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - LLM_API_KEY=${LLM_API_KEY:-}
+    restart: unless-stopped

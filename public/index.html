@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532d">
+  <title>Bolo Khata: voice udhaar ledger</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Bolo Khata</h1>
+      <span id="shopName" class="shop">Gupta Kirana</span>
+    </div>
+    <div class="lang" role="group" aria-label="Speech language">
+      <button class="lang-btn active" data-lang="hi-IN">हिंदी</button>
+      <button class="lang-btn" data-lang="en-IN">English</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Today">
+      <div class="stat"><span class="label">Aaj ka udhaar</span><strong id="statCredit">₹0</strong></div>
+      <div class="stat"><span class="label">Aaj jama</span><strong id="statPaid">₹0</strong></div>
+      <div class="stat"><span class="label">Kul baaki</span><strong id="statOut">₹0</strong></div>
+    </section>
+
+    <section id="status" class="status idle" aria-live="polite">
+      <div class="status-title" id="statusTitle">Tayyar</div>
+      <div class="status-msg" id="statusMsg">Mic dabaiye aur boliye: "Sharma ji, do kilo atta aur tel, 240 udhaar"</div>
+      <div class="status-extra" id="statusExtra"></div>
+      <div class="status-actions" id="statusActions"></div>
+      <div class="countdown" id="countdown"><span></span></div>
+    </section>
+
+    <p class="heard"><span class="heard-label">Suna:</span> <span id="transcript" class="heard-text">...</span></p>
+
+    <div class="mic-wrap">
+      <button id="micBtn" class="mic" aria-label="Bolne ke liye dabaiye">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+      <div id="micHint" class="mic-hint">Dabaiye aur boliye</div>
+    </div>
+
+    <form id="textForm" class="text-form" autocomplete="off">
+      <input id="textInput" type="text" placeholder='Ya yahan likhiye: "Sharma ji ne 500 diye"' aria-label="Type a command">
+      <button type="submit">Bhejo</button>
+    </form>
+
+    <form id="manualForm" class="manual hidden" autocomplete="off">
+      <h3>Haath se entry</h3>
+      <div class="row">
+        <select id="mCustomer" aria-label="Customer"></select>
+        <select id="mType" aria-label="Type">
+          <option value="credit">Udhaar</option>
+          <option value="payment">Jama</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="mAmount" type="number" min="1" inputmode="numeric" placeholder="Rupaye" aria-label="Amount" required>
+        <input id="mItems" type="text" placeholder="Saamaan (optional)" aria-label="Items">
+      </div>
+      <div class="row">
+        <button type="submit" class="primary">Save karo</button>
+        <button type="button" id="mClose" class="ghost">Band karo</button>
+      </div>
+    </form>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="home">Aaj</button>
+      <button class="tab" data-tab="customers">Grahak</button>
+      <button class="tab" data-tab="help">Madad</button>
+    </nav>
+
+    <section id="tab-home" class="panel">
+      <h2>Pichhli 5 entries</h2>
+      <ul id="recent" class="list"></ul>
+      <button id="manualToggle" class="ghost small">Haath se entry karo</button>
+    </section>
+
+    <section id="tab-customers" class="panel hidden">
+      <h2>Grahak (sabse zyada baaki pehle)</h2>
+      <ul id="customerList" class="list"></ul>
+      <div id="customerDetail" class="detail hidden"></div>
+    </section>
+
+    <section id="tab-help" class="panel hidden">
+      <h2>Ye bol kar dekhiye</h2>
+      <p class="muted">Kisi bhi line par tap karein, wo text box se chalegi. Mic ke liye Chrome aur localhost chahiye; text box har jagah chalta hai.</p>
+      <ul id="examples" class="examples"></ul>
+      <p class="muted" id="aiStatus">AI fallback: checking...</p>
+    </section>
+  </main>
+
+  <footer class="foot">Har entry ka asli transcript save hota hai. Paisa kabhi chupchaap save nahi hota.</footer>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
