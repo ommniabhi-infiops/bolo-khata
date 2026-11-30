@@ -1,5 +1,7 @@
 # Bolo Khata
 
+[![docker compose check](https://github.com/ommniabhi-infiops/bolo-khata/actions/workflows/docker-compose.yml/badge.svg)](https://github.com/ommniabhi-infiops/bolo-khata/actions/workflows/docker-compose.yml)
+
 **A credit ledger for India's kirana stores that you run by voice.**
 Theme: Livelihoods and small business. Built for the Scaler x Wispr Flow hackathon.
 
@@ -27,6 +29,8 @@ docker compose up --build
 ```
 
 Then open **http://localhost:3000** in Chrome and allow the microphone.
+
+Every push runs this exact command on GitHub Actions with no `.env` file and checks that port 3000 serves the app (see the badge above).
 
 Without Docker (Node 20+):
 
