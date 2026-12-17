@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14532d">
+  <meta name="theme-color" content="#0d2a1c">
   <title>Bolo Khata: voice udhaar ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+Devanagari:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,6 +23,7 @@
   </header>
 
   <main>
+    <div class="console">
     <section class="stats" aria-label="Today">
       <div class="stat"><span class="label">Aaj ka udhaar</span><strong id="statCredit">₹0</strong></div>
       <div class="stat"><span class="label">Aaj jama</span><strong id="statPaid">₹0</strong></div>
@@ -66,7 +70,9 @@
         <button type="button" id="mClose" class="ghost">Band karo</button>
       </div>
     </form>
+    </div>
 
+    <div class="ledger">
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab active" id="tabbtn-home" data-tab="home" role="tab" aria-selected="true" aria-controls="tab-home">Aaj</button>
       <button class="tab" id="tabbtn-customers" data-tab="customers" role="tab" aria-selected="false" aria-controls="tab-customers">Grahak</button>
@@ -91,6 +97,7 @@
       <ul id="examples" class="examples"></ul>
       <p class="muted" id="aiStatus">AI fallback: checking…</p>
     </section>
+    </div>
   </main>
 
   <footer class="foot">Har entry ka asli transcript save hota hai. Paisa kabhi chupchaap save nahi hota.</footer>
