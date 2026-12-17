@@ -7,6 +7,7 @@
   const UNDO_MS = 5000;
   const BIG_AMOUNT = 500;
   const SPEECH_CONF_MIN = 0.8;
+  const scrollMode = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
   const state = {
     customers: [], lang: 'hi-IN', llm: false, shop: 'Gupta Kirana',
@@ -115,7 +116,7 @@
   function setListening(on) {
     state.listening = on;
     $('#micBtn').classList.toggle('listening', on);
-    $('#micHint').textContent = on ? 'Sun raha hoon... (rokne ke liye dabaiye)' : 'Dabaiye aur boliye';
+    $('#micHint').textContent = on ? 'Sun raha hoon… (rokne ke liye dabaiye)' : 'Dabaiye aur boliye';
   }
 
   // quiet: listening only for an optional "galat" after a save, so silence is not an error
@@ -171,7 +172,7 @@
 
   function showTranscript(text, interim) {
     const el = $('#transcript');
-    el.textContent = text || '...';
+    el.textContent = text || '…';
     el.classList.toggle('interim', Boolean(interim));
   }
 
@@ -328,7 +329,7 @@
     if (!name) { state.pending = { type: 'new_name', cont: next }; return say('amber', 'Naam boliye', { listen: true }); }
     state.pending = { type: 'new_confirm', name, rawName, cont: next };
     const wrap = document.createElement('div');
-    wrap.innerHTML = '<label class="muted">Phone (optional, WhatsApp reminder ke liye)</label>';
+    wrap.innerHTML = '<label class="muted" for="newPhone">Phone (optional, WhatsApp reminder ke liye)</label>';
     const phone = document.createElement('input');
     phone.id = 'newPhone'; phone.className = 'phone-input'; phone.type = 'tel'; phone.placeholder = '91XXXXXXXXXX';
     wrap.appendChild(phone);
@@ -550,12 +551,12 @@
     state.customers.forEach((c) => {
       const li = document.createElement('li');
       li.className = 'clickable';
-      li.innerHTML = '<div><div class="who"></div><div class="sub"></div></div><span class="amt"></span>';
+      li.innerHTML = '<button type="button" class="row-btn"><div><div class="who"></div><div class="sub"></div></div><span class="amt"></span></button>';
       li.querySelector('.who').textContent = c.name;
       li.querySelector('.sub').textContent = `${c.entryCount} entries${c.phone ? ' · ' + c.phone : ' · phone nahi'}`;
       li.querySelector('.amt').textContent = '₹' + fmt(c.balance);
       li.querySelector('.amt').classList.add(c.balance > 0 ? 'credit' : 'payment');
-      li.addEventListener('click', () => showCustomer(c.id));
+      li.firstChild.addEventListener('click', () => showCustomer(c.id));
       ul.appendChild(li);
     });
   }
@@ -571,7 +572,7 @@
     actions.className = 'actions';
     const rem = document.createElement('button');
     rem.className = 'ghost'; rem.textContent = 'Reminder bhejo';
-    rem.onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); doReminder({ customer: c, all: false }); };
+    rem.onclick = () => { window.scrollTo({ top: 0, behavior: scrollMode() }); doReminder({ customer: c, all: false }); };
     const ph = document.createElement('button');
     ph.className = 'ghost'; ph.textContent = c.phone ? `Phone: ${c.phone}` : 'Phone jodo';
     ph.onclick = async () => {
@@ -585,12 +586,12 @@
       const li = entryLi(e, e.type === 'credit' ? 'Udhaar' : 'Jama');
       const t = document.createElement('div');
       t.className = 'transcript';
-      t.textContent = `Suna tha: "${e.transcript || '-'}"`;
+      t.textContent = `Suna tha: “${e.transcript || '-'}”`;
       li.firstChild.appendChild(t);
       ul.appendChild(li);
     });
     box.append(h, actions, ul);
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    box.scrollIntoView({ behavior: scrollMode(), block: 'nearest' });
   }
 
   function renderManualOptions() {
@@ -623,17 +624,22 @@
     const ul = $('#examples');
     EXAMPLES.forEach(([flow, phrase]) => {
       const li = document.createElement('li');
-      li.innerHTML = '<span class="flow"></span><span class="phrase"></span>';
+      li.innerHTML = '<button type="button" class="row-btn"><span class="flow"></span><span class="phrase"></span></button>';
       li.querySelector('.flow').textContent = flow;
       li.querySelector('.phrase').textContent = phrase;
-      li.addEventListener('click', () => { $('#textInput').value = phrase; window.scrollTo({ top: 0, behavior: 'smooth' }); handleInput(phrase, 1, 'text'); });
+      li.firstChild.addEventListener('click', () => { $('#textInput').value = phrase; window.scrollTo({ top: 0, behavior: scrollMode() }); handleInput(phrase, 1, 'text'); });
       ul.appendChild(li);
     });
   }
 
   function showTab(name) {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+    if (!document.getElementById(`tab-${name}`)) name = 'home'; // unknown hash from the URL
+    document.querySelectorAll('.tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.tab === name);
+      t.setAttribute('aria-selected', String(t.dataset.tab === name));
+    });
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${name}`));
+    history.replaceState(null, '', name === 'home' ? location.pathname : `#${name}`);
   }
 
   // ---------- wiring ----------
@@ -648,7 +654,7 @@
     });
     document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
       state.lang = b.dataset.lang;
-      document.querySelectorAll('.lang-btn').forEach((x) => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.lang-btn').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       setStatus('idle', state.lang === 'hi-IN' ? 'Hindi mein suna jayega (hi-IN).' : 'English mein suna jayega (en-IN).', { title: 'Bhasha' });
     }));
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
@@ -669,6 +675,7 @@
   async function init() {
     wire();
     renderExamples();
+    if (location.hash) showTab(location.hash.slice(1));
     if (!SR) $('#micHint').textContent = 'Mic ke liye Chrome chahiye. Neeche type kariye.';
     try {
       const h = await api('/api/health');

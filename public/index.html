@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#14532d">
   <title>Bolo Khata: voice udhaar ledger</title>
   <link rel="stylesheet" href="styles.css">
@@ -10,12 +10,12 @@
 <body>
   <header class="top">
     <div class="brand">
-      <h1>Bolo Khata</h1>
+      <h1 translate="no">Bolo Khata</h1>
       <span id="shopName" class="shop">Gupta Kirana</span>
     </div>
     <div class="lang" role="group" aria-label="Speech language">
-      <button class="lang-btn active" data-lang="hi-IN">हिंदी</button>
-      <button class="lang-btn" data-lang="en-IN">English</button>
+      <button class="lang-btn active" data-lang="hi-IN" aria-pressed="true">हिंदी</button>
+      <button class="lang-btn" data-lang="en-IN" aria-pressed="false">English</button>
     </div>
   </header>
 
@@ -28,13 +28,13 @@
 
     <section id="status" class="status idle" aria-live="polite">
       <div class="status-title" id="statusTitle">Tayyar</div>
-      <div class="status-msg" id="statusMsg">Mic dabaiye aur boliye: "Sharma ji, do kilo atta aur tel, 240 udhaar"</div>
+      <div class="status-msg" id="statusMsg">Mic dabaiye aur boliye: “Sharma ji, do kilo atta aur tel, 240 udhaar”</div>
       <div class="status-extra" id="statusExtra"></div>
       <div class="status-actions" id="statusActions"></div>
       <div class="countdown" id="countdown"><span></span></div>
     </section>
 
-    <p class="heard"><span class="heard-label">Suna:</span> <span id="transcript" class="heard-text">...</span></p>
+    <p class="heard"><span class="heard-label">Suna:</span> <span id="transcript" class="heard-text">…</span></p>
 
     <div class="mic-wrap">
       <button id="micBtn" class="mic" aria-label="Bolne ke liye dabaiye">
@@ -44,22 +44,22 @@
     </div>
 
     <form id="textForm" class="text-form" autocomplete="off">
-      <input id="textInput" type="text" placeholder='Ya yahan likhiye: "Sharma ji ne 500 diye"' aria-label="Type a command">
+      <input id="textInput" name="command" type="text" placeholder="Ya yahan likhiye, jaise: Sharma ji ne 500 diye…" aria-label="Type a command">
       <button type="submit">Bhejo</button>
     </form>
 
     <form id="manualForm" class="manual hidden" autocomplete="off">
-      <h3>Haath se entry</h3>
+      <h2>Haath se entry</h2>
       <div class="row">
-        <select id="mCustomer" aria-label="Customer"></select>
-        <select id="mType" aria-label="Type">
+        <select id="mCustomer" name="customer" aria-label="Customer"></select>
+        <select id="mType" name="type" aria-label="Type">
           <option value="credit">Udhaar</option>
           <option value="payment">Jama</option>
         </select>
       </div>
       <div class="row">
-        <input id="mAmount" type="number" min="1" inputmode="numeric" placeholder="Rupaye" aria-label="Amount" required>
-        <input id="mItems" type="text" placeholder="Saamaan (optional)" aria-label="Items">
+        <input id="mAmount" name="amount" type="number" min="1" inputmode="numeric" placeholder="Rupaye, jaise 240…" aria-label="Amount" required>
+        <input id="mItems" name="items" type="text" placeholder="Saamaan, jaise atta (optional)…" aria-label="Items">
       </div>
       <div class="row">
         <button type="submit" class="primary">Save karo</button>
@@ -67,29 +67,29 @@
       </div>
     </form>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="home">Aaj</button>
-      <button class="tab" data-tab="customers">Grahak</button>
-      <button class="tab" data-tab="help">Madad</button>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" id="tabbtn-home" data-tab="home" role="tab" aria-selected="true" aria-controls="tab-home">Aaj</button>
+      <button class="tab" id="tabbtn-customers" data-tab="customers" role="tab" aria-selected="false" aria-controls="tab-customers">Grahak</button>
+      <button class="tab" id="tabbtn-help" data-tab="help" role="tab" aria-selected="false" aria-controls="tab-help">Madad</button>
     </nav>
 
-    <section id="tab-home" class="panel">
+    <section id="tab-home" class="panel" role="tabpanel" aria-labelledby="tabbtn-home">
       <h2>Pichhli 5 entries</h2>
       <ul id="recent" class="list"></ul>
       <button id="manualToggle" class="ghost small">Haath se entry karo</button>
     </section>
 
-    <section id="tab-customers" class="panel hidden">
+    <section id="tab-customers" class="panel hidden" role="tabpanel" aria-labelledby="tabbtn-customers">
       <h2>Grahak (sabse zyada baaki pehle)</h2>
       <ul id="customerList" class="list"></ul>
       <div id="customerDetail" class="detail hidden"></div>
     </section>
 
-    <section id="tab-help" class="panel hidden">
+    <section id="tab-help" class="panel hidden" role="tabpanel" aria-labelledby="tabbtn-help">
       <h2>Ye bol kar dekhiye</h2>
       <p class="muted">Kisi bhi line par tap karein, wo text box se chalegi. Mic ke liye Chrome aur localhost chahiye; text box har jagah chalta hai.</p>
       <ul id="examples" class="examples"></ul>
-      <p class="muted" id="aiStatus">AI fallback: checking...</p>
+      <p class="muted" id="aiStatus">AI fallback: checking…</p>
     </section>
   </main>
 
