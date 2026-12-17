@@ -14,7 +14,7 @@ try {
 } catch (err) { /* no .env: use defaults */ }
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const HOST = process.env.HOST || '127.0.0.1'; // this machine only; Docker sets 0.0.0.0 inside the container
 const LLM_API_KEY = (process.env.LLM_API_KEY || '').trim();
 const LLM_MODEL = process.env.LLM_MODEL || 'claude-haiku-5-5';
 const SHOP_NAME = process.env.SHOP_NAME || 'Gupta Kirana';
@@ -60,12 +60,18 @@ function seedData() {
   return { shop: { name: SHOP_NAME }, customers, entries };
 }
 
+function readDbFile() {
+  const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (!parsed || !Array.isArray(parsed.customers) || !Array.isArray(parsed.entries)) throw new Error('missing customers or entries');
+  return parsed;
+}
+
 function loadDb() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    if (parsed && Array.isArray(parsed.customers) && Array.isArray(parsed.entries)) return parsed;
+    return readDbFile();
   } catch (err) {
-    if (err.code !== 'ENOENT') console.warn('db.json unreadable, reseeding:', err.message);
+    // Seed only when there is no file. Never overwrite a ledger we could not read.
+    if (err.code !== 'ENOENT') throw new Error(`Cannot read ${DB_FILE} (${err.message}). Not touching it: fix or move the file, then restart.`);
   }
   const fresh = seedData();
   saveDb(fresh);
@@ -74,10 +80,15 @@ function loadDb() {
 }
 
 function saveDb(data) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, DB_FILE);
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = DB_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, DB_FILE);
+  } catch (err) {
+    db = readDbFile(); // drop the unsaved change from memory, so a retry cannot save it twice
+    throw err;
+  }
 }
 
 let db = loadDb();
@@ -238,6 +249,12 @@ Sentence: ${JSON.stringify(text)}`;
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
+
+// JSON errors, no stack traces. A failed save has already been rolled back by saveDb.
+app.use((err, req, res, next) => {
+  if (!err.status) console.error(err);
+  res.status(err.status || 500).json({ error: err.status ? err.message : 'Server error, nothing was saved' });
+});
 
 app.listen(PORT, HOST, () => {
   console.log(`Bolo Khata running on http://localhost:${PORT}`);

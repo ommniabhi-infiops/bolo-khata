@@ -15,6 +15,7 @@
       .replace(/ँ/g, 'ं') // chandrabindu -> anusvara (पाँच == पांच)
       .replace(/[०-९]/g, (d) => DEV_DIGITS[d])
       .replace(/(\d),(?=\d)/g, '$1') // 1,860 -> 1860
+      .replace(/(\d)\.\d\d(?!\d)/g, '$1') // 240.50 -> 240 (drop paise; otherwise "." splits it into 240 and 50)
       .replace(/₹\s*/g, ' ')
       .toLowerCase()
       .replace(/[^a-z0-9ऀ-ॿ\s]/g, ' ')
@@ -295,7 +296,7 @@
     // confidence: how sure the rules are (separate from speech confidence)
     let conf = 1;
     if (result.intent === 'add_credit_guess') conf = Math.min(conf, 0.7);
-    if (amount && amount.source === 'last') conf = Math.min(conf, 0.85);
+    if (amount && amount.source === 'last') conf = Math.min(conf, 0.75); // a guessed amount is always read back first
     if (result.customer) conf = Math.min(conf, result.customerScore);
     if (result.intent === 'unknown') conf = 0;
     result.confidence = Math.round(conf * 100) / 100;

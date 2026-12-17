@@ -39,6 +39,8 @@ npm install
 npm start
 ```
 
+The ledger is saved in `data/db.json`. With Docker that folder is mounted from the host, so rebuilding or `docker compose down` keeps your data. `npm start` listens on this computer only; set `HOST=0.0.0.0` to open it to other devices on your network (there is no login, so only on a network you trust).
+
 No keys and no `.env` file are needed. To enable the optional AI fallback, copy `.env.example` to `.env` and fill in `LLM_API_KEY`.
 
 > The mic needs Chrome on `localhost` or HTTPS. The text box next to the mic works everywhere, so you can type any phrase below instead of speaking it.

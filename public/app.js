@@ -84,9 +84,14 @@
       if (b.onClick) el.addEventListener('click', b.onClick);
       actions.appendChild(el);
     });
+    $('#countdown').classList.remove('run');
+  }
+
+  function startCountdown() {
     const cd = $('#countdown');
     cd.classList.remove('run');
-    if (opts.countdown) { void cd.offsetWidth; cd.classList.add('run'); }
+    void cd.offsetWidth; // restart the CSS animation
+    cd.classList.add('run');
   }
 
   // Show + speak. If we asked a question and the user is on the mic, listen again right after speaking.
@@ -200,7 +205,7 @@
 
     if (state.pending && handlePending(p, text)) return;
 
-    if (p.intent === 'no') return undoLast(true);
+    if (p.intent === 'no') return undoLast();
     if (p.intent === 'yes') return say('info', 'Boliye, kya likhna hai?', { listen: true });
     if (p.intent === 'unknown' && state.llm) p = await llmParse(text, p);
     route(p);
@@ -379,24 +384,26 @@
   async function saveEntry(entry, customer) {
     try {
       const res = await api('/api/entries', { method: 'POST', body: entry });
-      state.lastSaved = { entry: res.entry, customer: res.customer, at: Date.now() };
+      const saved = { entry: res.entry };
+      state.lastSaved = saved;
       state.fails = 0;
       const c = res.customer;
       const msg = entry.type === 'credit'
         ? `${c.name}, ${fmt(entry.amount)} udhaar joda. Kul baaki ${fmt(c.balance)}.`
         : `${c.name} se ${fmt(entry.amount)} mile. Ab baaki ${fmt(c.balance)}.`;
-      const saved = state.lastSaved;
       const fromVoice = state.lastSource === 'voice';
       say('green', msg, {
-        countdown: true,
-        buttons: [{ label: 'Undo (galat)', cls: 'btn-undo', onClick: () => undoLast(false) }],
-        // let the shopkeeper say "galat" right after the confirmation
-        after: () => { if (fromVoice && state.lastSaved === saved && !state.listening) startListening(true); }
+        buttons: [{ label: 'Undo (galat)', cls: 'btn-undo', onClick: undoLast }],
+        // the 5 second undo window starts once the confirmation has been spoken, then we listen for "galat"
+        after: () => {
+          if (state.lastSaved !== saved) return;
+          startCountdown();
+          setTimeout(() => {
+            if (state.lastSaved === saved) { state.lastSaved = null; if ($('#status').classList.contains('green')) $('#statusActions').innerHTML = ''; }
+          }, UNDO_MS);
+          if (fromVoice && !state.listening) startListening(true);
+        }
       });
-      // after the 5 second undo window, drop the Undo button
-      setTimeout(() => {
-        if (state.lastSaved === saved) { state.lastSaved = null; if ($('#status').classList.contains('green')) $('#statusActions').innerHTML = ''; }
-      }, UNDO_MS);
       await refresh();
     } catch (err) {
       say('red', `Save nahi hua (${err.message}). Dobara try kariye.`, { speak: 'Save nahi hua. Dobara try kariye.' });
@@ -404,11 +411,9 @@
     }
   }
 
-  async function undoLast(byVoice) {
+  async function undoLast() {
     const ls = state.lastSaved;
-    if (!ls || (byVoice && Date.now() - ls.at > UNDO_MS + 1500)) {
-      return say('info', 'Abhi undo karne ke liye koi nayi entry nahi hai.');
-    }
+    if (!ls) return say('info', 'Abhi undo karne ke liye koi nayi entry nahi hai.');
     state.lastSaved = null;
     try {
       const res = await api(`/api/entries/${ls.entry.id}`, { method: 'DELETE' });
