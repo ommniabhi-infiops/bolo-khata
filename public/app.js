@@ -57,9 +57,10 @@
     if (hiVoice) u.voice = hiVoice;
     u.rate = 1;
     let done = false;
-    const finish = () => { if (!done) { done = true; if (then) then(); } };
+    const finish = () => { if (!done) { done = true; window.BoloOrb.speaking(false); if (then) then(); } };
     u.onend = finish;
     u.onerror = finish;
+    window.BoloOrb.speaking(true);
     speechSynthesis.speak(u);
     setTimeout(finish, 1500 + text.length * 90); // safety net if onend never fires
   }
@@ -116,6 +117,7 @@
   function setListening(on) {
     state.listening = on;
     $('#micBtn').classList.toggle('listening', on);
+    window.BoloOrb.listen(on);
     $('#micHint').textContent = on ? 'Sun raha hoon… (rokne ke liye dabaiye)' : 'Dabaiye aur boliye';
   }
 
@@ -142,6 +144,7 @@
         text += e.results[i][0].transcript;
         if (e.results[i].isFinal) { final = true; conf = e.results[i][0].confidence; }
       }
+      window.BoloOrb.bump();
       showTranscript(text, !final);
       if (final && !gotFinal) { gotFinal = true; handleInput(text, conf, 'voice'); }
     };

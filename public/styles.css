@@ -30,7 +30,7 @@ body {
   line-height: 1.45; -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
-main { max-width: 560px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+main { max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
 .hidden { display: none !important; }
 .muted { color: var(--muted); font-size: 0.85rem; }
 .label, .status-title, .heard-label, .examples .flow, .shop {
@@ -54,9 +54,6 @@ main { max-width: 560px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inse
   border-radius: 7px; font-size: 0.85rem; font-weight: 500; cursor: pointer;
 }
 .lang-btn.active { background: var(--accent); color: var(--accent-ink); }
-
-/* two columns on a wide screen: speak on the left, the ledger on the right */
-.console, .ledger { min-width: 0; }
 
 /* today's numbers */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 16px 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
@@ -113,20 +110,33 @@ main { max-width: 560px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inse
 .heard-text { color: var(--ink); font-style: italic; overflow-wrap: anywhere; }
 .heard-text.interim { opacity: 0.55; }
 
-/* the mic: the one big yellow thing on the screen */
-.mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 18px; }
+/* the hub: the mic in the middle of a dark panel, a particle ring (orb.js) around it */
+.hub {
+  position: relative; display: grid; place-items: center; height: 320px; margin: 0 0 4px;
+  background: radial-gradient(circle at 50% 50%, #1c3629 0, var(--inv-bg) 70%); border-radius: var(--r-card); overflow: hidden;
+}
+.hub canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mic {
-  width: 128px; height: 128px; border-radius: 50%; border: 0; cursor: pointer;
+  position: relative; width: 128px; height: 128px; border-radius: 50%; border: 0; cursor: pointer;
   background: var(--accent); color: var(--accent-ink);
-  box-shadow: 0 0 0 8px color-mix(in oklab, var(--accent) 30%, transparent), 0 14px 30px -12px rgba(13,42,28,0.45);
+  box-shadow: 0 0 0 8px rgba(246,224,22,0.22), 0 0 40px rgba(246,224,22,0.35);
   display: grid; place-items: center;
-  transition: transform var(--m-press) var(--ease), background-color 200ms var(--ease), box-shadow 200ms var(--ease);
+  animation: breathe 2.86s var(--ease) infinite; /* same beat as the ring's throb */
+  transition: transform var(--m-press) var(--ease), background-color 200ms var(--ease);
 }
 .mic svg { width: 54px; height: 54px; fill: currentColor; }
-.mic:active { transform: scale(0.97); }
+.mic:active { transform: scale(0.95); }
 .mic.listening { background: var(--red); color: #fff; animation: pulse 1.2s infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(185,28,28,0.45); } 100% { box-shadow: 0 0 0 26px rgba(185,28,28,0); } }
-.mic-hint { margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+.hub :focus-visible { outline-color: var(--accent); outline-offset: 6px; }
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 8px rgba(246,224,22,0.22), 0 0 40px rgba(246,224,22,0.35); }
+  50% { box-shadow: 0 0 0 16px rgba(246,224,22,0.12), 0 0 70px rgba(246,224,22,0.5); }
+}
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,96,80,0.55); } 100% { box-shadow: 0 0 0 30px rgba(255,96,80,0); } }
+.mic-hint {
+  position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+  padding: 0 12px; color: var(--inv-muted); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase;
+}
 
 /* typing */
 .text-form { display: flex; gap: 8px; }
@@ -207,17 +217,11 @@ main { max-width: 560px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inse
   .status-actions button:hover, .status-actions a:hover, .text-form button:hover, .manual .primary:hover, .ghost:hover,
   .status-actions button:active, .status-actions a:active, .text-form button:active, .manual .primary:active, .ghost:active,
   .list li.clickable:hover, .examples li:hover, .mic:active { transform: none; }
-  .mic.listening { animation: none; box-shadow: 0 0 0 8px rgba(185,28,28,0.3); }
+  .mic, .mic.listening { animation: none; }
 }
 
 @media (min-width: 700px) {
   :root { font-size: 18px; }
-}
-@media (min-width: 980px) {
-  main {
-    max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start;
-    padding-top: 8px;
-  }
-  .ledger .tabs { margin-top: 16px; }
-  .top { padding-left: max(24px, calc((100vw - 1120px) / 2 + 16px)); padding-right: max(24px, calc((100vw - 1120px) / 2 + 16px)); }
+  .hub { height: 380px; }
+  .top { padding-left: max(24px, calc((100% - 640px) / 2 + 16px)); padding-right: max(24px, calc((100% - 640px) / 2 + 16px)); }
 }
