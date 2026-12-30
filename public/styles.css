@@ -55,6 +55,9 @@ main { max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inse
 }
 .lang-btn.active { background: var(--accent); color: var(--accent-ink); }
 
+/* shown only on the public demo link */
+.demo-note { margin: 16px 0 0; padding: 10px 14px; border-radius: var(--r-btn); background: var(--amber-bg); color: var(--amber); font-size: 0.85rem; }
+
 /* today's numbers */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 16px 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 .stat { background: var(--card); padding: 12px 10px; }

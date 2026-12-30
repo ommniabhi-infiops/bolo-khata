@@ -18,7 +18,9 @@ const HOST = process.env.HOST || '127.0.0.1'; // this machine only; Docker sets 
 const LLM_API_KEY = (process.env.LLM_API_KEY || '').trim();
 const LLM_MODEL = process.env.LLM_MODEL || 'claude-opus-5-6';
 const SHOP_NAME = process.env.SHOP_NAME || 'Gupta Kirana';
-const DATA_DIR = path.join(__dirname, 'data');
+const DEMO = Boolean(process.env.VERCEL);
+// shortcut: Vercel only lets us write to /tmp, which is wiped often and not shared between instances. Use a database (and a login) before real customers go in.
+const DATA_DIR = DEMO ? '/tmp/bolo-khata' : path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const DAY = 24 * 60 * 60 * 1000;
 const IST_OFFSET_MIN = 330; // India Standard Time, UTC+5:30
@@ -123,7 +125,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, llm: Boolean(LLM_API_KEY), llmStatus: LLM_API_KEY ? 'on' : 'key not set', shop: db.shop.name });
+  res.json({ ok: true, llm: Boolean(LLM_API_KEY), llmStatus: LLM_API_KEY ? 'on' : 'key not set', shop: db.shop.name, demo: DEMO });
 });
 
 app.get('/api/customers', (req, res) => {

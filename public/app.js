@@ -683,6 +683,7 @@
     try {
       const h = await api('/api/health');
       state.llm = h.llm;
+      $('#demoNote').classList.toggle('hidden', !h.demo);
       state.shop = h.shop || state.shop;
       $('#shopName').textContent = state.shop;
       $('#aiStatus').textContent = h.llm ? 'AI fallback: on (rule parser pehle, AI sirf mushkil vaakyon ke liye)' : 'AI fallback: key not set. Rule parser se sab core flows chalte hain.';
