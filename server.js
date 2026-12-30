@@ -16,7 +16,7 @@ try {
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1'; // this machine only; Docker sets 0.0.0.0 inside the container
 const LLM_API_KEY = (process.env.LLM_API_KEY || '').trim();
-const LLM_MODEL = process.env.LLM_MODEL || 'claude-haiku-5-5';
+const LLM_MODEL = process.env.LLM_MODEL || 'claude-opus-5-6';
 const SHOP_NAME = process.env.SHOP_NAME || 'Gupta Kirana';
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -235,10 +235,12 @@ Sentence: ${JSON.stringify(text)}`;
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': LLM_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: LLM_MODEL, max_tokens: 300, messages: [{ role: 'user', content: prompt }] })
+      // max_tokens covers the model's thinking too, not only the short JSON reply
+      body: JSON.stringify({ model: LLM_MODEL, max_tokens: 4000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] })
     });
     if (!r.ok) return res.status(502).json({ error: `LLM error ${r.status}` });
     const data = await r.json();
+    if (data.stop_reason !== 'end_turn') return res.status(502).json({ error: `LLM stopped early: ${data.stop_reason}` }); // refused or cut off
     const out = (data.content || []).map((b) => b.text || '').join('');
     const match = out.match(/\{[\s\S]*\}/);
     if (!match) return res.status(502).json({ error: 'LLM returned no JSON' });
