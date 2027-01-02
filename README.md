@@ -19,7 +19,7 @@ Bolo Khata logs the credit, speaks back the new balance ("Sharma ji, 240 udhaar 
 - **Text to speech:** the browser's `speechSynthesis` with a Hindi voice. Replies are in Hinglish.
 - **Intent parser:** our own rule-based Hinglish parser (`public/parser.js`). It handles Latin ("udhaar") and Devanagari ("उधार"), Devanagari digits, Hindi and English number words ("do sau chaalis", "dedh sau", "two forty"), and fuzzy name matching with Devanagari-to-Latin transliteration.
 - **Reminders:** WhatsApp click-to-chat links (`https://wa.me/...`). No API key.
-- **Storage:** `data/db.json`, created and seeded with demo customers on first run.
+- **Storage:** `data/db.json`, created and seeded with demo customers on first run. On the public demo (https://bolo-khata-app.vercel.app) each visitor's ledger is saved only in their own browser (`localStorage`), so it is for trying out, not for real accounts.
 - **Optional:** set `LLM_API_KEY` to use an LLM as a fallback parser for sentences the rules can't handle. Without it the UI shows "AI fallback: key not set" and every core flow still works.
 
 ## Run
@@ -80,9 +80,12 @@ The **Madad** tab in the app lists these; tap any line to run it.
 
 ## Project structure
 ```
-server.js          Express server, JSON persistence, seed data, API
+server.js          Express server, JSON persistence, API
 public/index.html  Mobile-first UI
 public/styles.css  Styles
 public/app.js      Mic, speech, conversation state, confirmations, undo, rendering
 public/parser.js   Hinglish + Devanagari intent parser, number words, name matching
+public/ledger.js   Ledger rules shared by the server and the public demo: seed data, customers, entries, undo, summary
+public/orb.js      Voice-reactive particle ring around the mic
+vercel.json        Tells Vercel to run server.js
 ```

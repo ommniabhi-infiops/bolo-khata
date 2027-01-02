@@ -10,7 +10,7 @@
   const scrollMode = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
   const state = {
-    customers: [], lang: 'hi-IN', llm: false, shop: 'Gupta Kirana',
+    customers: [], lang: 'hi-IN', llm: false, demo: false, shop: 'Gupta Kirana',
     pending: null,      // what we are waiting for: confirm_entry, choose, ask_customer, ask_amount, new_name, new_confirm, reminder_confirm
     lastSaved: null,    // { entry, customer, at } for 5 second undo
     fails: 0,           // failed tries in a row; after 2 we show the manual form
@@ -21,14 +21,49 @@
 
   // ---------- API ----------
   async function api(path, opts = {}) {
+    const { status, data } = (state.demo && demoApi(path, opts)) || await serverApi(path, opts);
+    if (status >= 400) { const err = new Error(data.error || `HTTP ${status}`); err.status = status; err.data = data; throw err; }
+    return data;
+  }
+
+  async function serverApi(path, opts) {
     const res = await fetch(path, {
       method: opts.method || 'GET',
       headers: opts.body ? { 'content-type': 'application/json' } : undefined,
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const err = new Error(data.error || `HTTP ${res.status}`); err.status = res.status; err.data = data; throw err; }
-    return data;
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  }
+
+  // ---------- public demo: this visitor's khata, kept in this browser ----------
+  const DEMO_KEY = 'bolo-khata-demo';
+  let demoDb = null;
+  let demoSaves = true; // false once the browser refuses to save; then the khata lives in memory only
+
+  const usable = (d) => Array.isArray(d.customers) && Array.isArray(d.entries)
+    && d.customers.every((c) => typeof c.name === 'string' && Array.isArray(c.aliases) && Number.isFinite(c.balance))
+    && d.entries.every((e) => typeof e.createdAt === 'string' && Number.isFinite(e.amount));
+
+  // Read again on every call, so two open tabs never overwrite each other's entries.
+  function readDemo() {
+    try {
+      const saved = demoSaves && JSON.parse(localStorage.getItem(DEMO_KEY));
+      if (saved && usable(saved)) demoDb = saved;
+    } catch (err) { /* blocked or damaged: use the copy in memory */ }
+    return demoDb || (demoDb = window.BoloLedger.seedData(state.shop));
+  }
+
+  function demoApi(path, opts) {
+    const db = readDemo();
+    const r = window.BoloLedger.handle(db, opts.method || 'GET', path, opts.body || {});
+    if (!r) return null; // health and parse stay on the server
+    if (r.changed) {
+      try { if (demoSaves) localStorage.setItem(DEMO_KEY, JSON.stringify(db)); } catch (err) {
+        demoSaves = false;
+        $('#demoNote').textContent = 'Demo: is browser mein save nahi ho raha. Page band karte hi ye khata hat jayega.';
+      }
+    }
+    return { status: r.status, data: JSON.parse(JSON.stringify(r.body)) }; // a copy, like a real reply
   }
 
   async function refresh() {
@@ -683,6 +718,7 @@
     try {
       const h = await api('/api/health');
       state.llm = h.llm;
+      state.demo = Boolean(h.demo);
       $('#demoNote').classList.toggle('hidden', !h.demo);
       state.shop = h.shop || state.shop;
       $('#shopName').textContent = state.shop;
